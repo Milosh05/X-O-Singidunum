@@ -1,3 +1,26 @@
+let player_1 = inputPlayer(xOr0 = 'X'); // poziva funkciju da promptuje naziv igraca
+let player_2 = inputPlayer(xOr0 = 'O'); // poziva funkciju da promptuje naziv igraca
+
+
+function inputPlayer(xOrO) {
+
+    if (xOrO === 'X') {
+        let player_1 = prompt('Unesi ime igraca X: ');
+        if (player_1 !== null) {
+            return player_1.toUpperCase(); // ako input ima unos, unesi string
+        } else {
+            return 'X';
+        }
+    } else if (xOrO === 'O') {
+        let player_2 = prompt('Unesi ime igraca O: ');
+        if (player_2 !== null) {
+            return player_2.toUpperCase(); // ako input ima unos, unesi string
+        } else {
+            return 'O';
+        }
+    }
+}
+
 let step = "";
 
 //ovo zapisuje ko je na redu 
@@ -8,19 +31,19 @@ let winner = "";
 
 //ovo opredeljuje ciji je koprak tj da li su 
 // na redu iksici ili nule(dodeljuje vrednost gornjoj funkciji) 
-const who = () => {
-    if (step == 'o') {
-        step = 'x';
-        spanKorak.innerText = "X je na redu"
+const who = (player_1,player_2) => {
+    if (step == 'x') {
+        step = 'o';
+        spanKorak.innerText = `${player_2} je na redu`
     }
     else {
-        step = "o"
-        spanKorak.innerText = "O je na redu"
+        step = "x"
+        spanKorak.innerText = `${player_1} je na redu`
     }
 }
 
 //ko igra
-who()
+who(player_1,player_2);
 
 let item = document.querySelectorAll('.item');
 let counter = 0;
@@ -43,10 +66,10 @@ item.forEach((item) => {
 
             counter++;
             //razdavaja ko je na redu 
-            who()
-            krestWin()
-            circleWin()
-            draw()
+            who(player_1,player_2)
+            krestWin(player_1)
+            circleWin(player_2)
+            draw(player_1,player_2)
 
         } else {
             if (item.classList.contains('o')) {
@@ -70,7 +93,7 @@ let win = [
 ];
 
 //funkcija dobitnika(kada 'o' ispuni uslove i dobitne kombinacije, pobedjuje)    
-function circleWin() {
+function circleWin(player_2) {
     for (let i = 0; i < win.length; i++) {
         if (
             item[win[i][0]].classList.contains('o') &&
@@ -82,7 +105,7 @@ function circleWin() {
             item[win[i][2]].classList.add('winColor')
 
 
-            winner = 'O je pobednik'
+            winner = `${player_2} je pobednik`
             endGame(winner)
             return 1
         }
@@ -91,7 +114,7 @@ function circleWin() {
 
 
 //ista fja kao prethodna samo za X
-function krestWin() {
+function krestWin(player_1) {
     for (let i = 0; i < win.length; i++) {
         if (
             item[win[i][0]].classList.contains('x') &&
@@ -103,7 +126,7 @@ function krestWin() {
             item[win[i][2]].classList.add('winColor')
 
 
-            winner = 'X je pobednik'
+            winner = `${player_1} je pobednik`
             endGame(winner)
             return 1
         }
@@ -112,9 +135,9 @@ function krestWin() {
 
 //fja za neresen rezultat
 
-function draw() {
-    if(!krestWin() && !circleWin() && (counter >= 9)){
-        winner = 'Nereseno'
+function draw(player_1,player_2) {
+    if(!krestWin(player_1) && !circleWin(player_2) && (counter >= 9)){
+        winner = 'Nereseno!'
         endGame(winner)
     }
 }
@@ -128,6 +151,8 @@ let blockArea = document.getElementById('blockArea')
 
 //funkcija za zavrsavanje igre
 function endGame(winner) {
+    // uklanjanje DOM-a igraca na redu: 
+    spanKorak.innerText = '';
     //ovim posle kraja igre blokiramo kontakt sa misem
     blockArea.style.pointerEvents = 'none';
     //pokazuje se pobednik
@@ -137,9 +162,6 @@ function endGame(winner) {
 }
 
 button.addEventListener('click',()=>{
+    spanKorak.innerHTML = `${player_1} je na redu`
     document.location.reload()
 })
-
-
-
-
